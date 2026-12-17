@@ -1,0 +1,101 @@
+// The models `PrismaTemplateManagerBackend` reads and writes.
+//
+// Copy the four models and two enums below into your application's schema, then create a
+// migration with `prisma migrate dev`. Keep the model, field and relation names: the backend
+// reaches the models as `prisma.managedTemplate`, `prisma.managedTemplateTag` and
+// `prisma.managedTemplateStatusHistory`, and a template's tags through `tagLinks` and `tag`.
+// Table and column names (`@@map`, `@map`) are yours to change.
+//
+// The datasource and generator blocks only exist so this package can test against the schema.
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/__tests__/generated/prisma"
+}
+
+enum ManagedTemplateStatus {
+  draft
+  active
+  inactive
+  archived
+}
+
+enum ManagedTemplateTagStatus {
+  active
+  archived
+}
+
+/// One version of a managed template. An edit inserts the next version; rows are never rewritten
+/// except for their status, their tags and `deletedAt`.
+model ManagedTemplate {
+  id                     Int                     @id @default(autoincrement())
+  key                    String                  @db.VarChar(255)
+  version                Int
+  name                   String                  @db.VarChar(255)
+  description            String                  @default("")
+  templateManagedBackend String                  @db.VarChar(255)
+  bodyTemplate           String
+  subjectTemplate        String?
+  preheaderTemplate      String?
+  status                 ManagedTemplateStatus   @default(draft)
+  tenant                 String?                 @db.VarChar(255)
+  /// Derived from the three sources on every write; never authored.
+  isAbstract             Boolean                 @default(false)
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+  /// Set when the version is deleted. The row stays so its number is never handed out again.
+  deletedAt              DateTime?
+  tagLinks               ManagedTemplateTagLink[]
+
+  @@unique([key, version])
+  @@index([status])
+  @@index([tenant])
+  @@map("managed_template")
+}
+
+/// A label on any number of template versions. `slug` is its identity.
+model ManagedTemplateTag {
+  id        Int                      @id @default(autoincrement())
+  text      String                   @db.VarChar(255)
+  slug      String                   @unique @db.VarChar(255)
+  status    ManagedTemplateTagStatus @default(active)
+  tenant    String?                  @db.VarChar(255)
+  createdAt DateTime                 @default(now())
+  updatedAt DateTime                 @updatedAt
+  links     ManagedTemplateTagLink[]
+
+  @@index([tenant])
+  @@map("managed_template_tag")
+}
+
+/// Which tags a version carries, in the order they were given. Deleting a tag removes its links.
+model ManagedTemplateTagLink {
+  templateId Int
+  tagId      Int
+  position   Int
+  template   ManagedTemplate    @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  tag        ManagedTemplateTag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([templateId, tagId])
+  @@index([tagId])
+  @@map("managed_template_tag_link")
+}
+
+/// The audit trail of status changes. Keyed by (key, version) rather than by row so it outlives
+/// the version it describes.
+model ManagedTemplateStatusHistory {
+  id          Int                   @id @default(autoincrement())
+  templateKey String                @db.VarChar(255)
+  version     Int
+  status      ManagedTemplateStatus
+  changedBy   String?               @db.VarChar(255)
+  tenant      String?               @db.VarChar(255)
+  createdAt   DateTime              @default(now())
+
+  @@index([templateKey, version])
+  @@map("managed_template_status_history")
+}

@@ -1,0 +1,50 @@
+{
+  "name": "vintasend-prisma-template-manager",
+  "version": "1.0.0",
+  "description": "PostgreSQL storage for VintaSend managed templates, through Prisma: versions, tags and the status audit trail as rows.",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "prepublishOnly": "npm run build",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "prisma:generate": "prisma generate --schema prisma/schema.prisma",
+    "pretypecheck": "npm run prisma:generate",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "pretest": "npm run prisma:generate",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "files": [
+    "dist",
+    "prisma/schema.prisma"
+  ],
+  "author": "Vinta Software",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/vintasoftware/vintasend-ts-prisma-template-manager.git"
+  },
+  "peerDependencies": {
+    "vintasend-managed-templates": "1.0.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.4",
+    "@electric-sql/pglite": "^0.6.3",
+    "@prisma/client": "^7.10.1",
+    "@types/node": "^26.6.6",
+    "@vitest/coverage-v8": "5.0.5",
+    "pglite-prisma-adapter": "^0.7.2",
+    "prisma": "^7.10.1",
+    "typescript": "^7.0.2",
+    "vintasend": "1.0.0",
+    "vintasend-managed-templates": "1.0.0",
+    "vitest": "5.0.5"
+  },
+  "engines": {
+    "node": ">=20.19"
+  }
+}
