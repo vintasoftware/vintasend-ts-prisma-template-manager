@@ -1,6 +1,6 @@
 {
   "name": "vintasend-prisma-template-manager",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "PostgreSQL storage for VintaSend managed templates, through Prisma: versions, tags and the status audit trail as rows.",
   "type": "module",
   "main": "dist/index.js",
@@ -29,7 +29,7 @@
     "url": "git+https://github.com/vintasoftware/vintasend-ts-prisma-template-manager.git"
   },
   "peerDependencies": {
-    "vintasend-managed-templates": "1.0.1"
+    "vintasend-managed-templates": "1.0.2"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.4",
@@ -40,8 +40,8 @@
     "pglite-prisma-adapter": "^0.7.2",
     "prisma": "^7.10.1",
     "typescript": "^7.0.2",
-    "vintasend": "1.0.1",
-    "vintasend-managed-templates": "1.0.1",
+    "vintasend": "1.0.2",
+    "vintasend-managed-templates": "1.0.2",
     "vitest": "5.0.5"
   },
   "engines": {
